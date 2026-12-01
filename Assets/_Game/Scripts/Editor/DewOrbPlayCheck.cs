@@ -17,7 +17,7 @@ public static class DewOrbPlayCheck
     public static void RunHeart() => Begin(true);
     static void Begin(bool heart)
     {
-        if (!Application.isBatchMode) throw new InvalidOperationException("Run tools/test.ps1 -Suite DewOrb");
+        if (!Application.isBatchMode) throw new InvalidOperationException("Run workspace/tools/test.ps1 -Suite DewOrb");
         EditorSceneManager.OpenScene("Assets/_Game/Res/Scene/Arena/Arena_Scene_Map01.unity");
         SessionState.SetBool("DewOrbPlayCheck.Heart", heart);
         SessionState.SetBool(Running, true);

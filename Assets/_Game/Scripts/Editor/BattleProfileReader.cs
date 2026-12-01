@@ -11,7 +11,7 @@ public static class BattleProfileReader
     [MenuItem("Tools/Battle Diagnostics/Export slow CPU samples from raw capture")]
     static void Choose()
     {
-        var file = EditorUtility.OpenFilePanel("CPU capture","Logs/BattleFrameTrace","raw");
+        var file = EditorUtility.OpenFilePanel("CPU capture","workspace/Logs/BattleFrameTrace","raw");
         if (!string.IsNullOrEmpty(file)) Export(file);
     }
 

@@ -24,7 +24,7 @@ public static class StartMenuFlowCheck
 
     public static void Run()
     {
-        Check(Application.isBatchMode, "Run tools/test.ps1 -Suite StartMenu");
+        Check(Application.isBatchMode, "Run workspace/tools/test.ps1 -Suite StartMenu");
         var enabled = EditorBuildSettings.scenes.Where(scene => scene.enabled).ToArray();
         Check(enabled.Length >= 2 && enabled[0].path == Menu && enabled.Any(scene => scene.path == Arena), "Build scene order");
         EditorSceneManager.OpenScene(Menu);

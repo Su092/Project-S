@@ -16,7 +16,7 @@ public static class LandscapePaletteCheck
 
     public static void Run()
     {
-        if (!Application.isBatchMode) throw new InvalidOperationException("Use tools/test.ps1 -Suite LandscapePalette");
+        if (!Application.isBatchMode) throw new InvalidOperationException("Use workspace/tools/test.ps1 -Suite LandscapePalette");
         EditorSceneManager.OpenScene("Assets/_Game/Res/Scene/Arena/Arena_Scene_Map01.unity");
         SessionState.SetBool(Running, true);
         EditorApplication.EnterPlaymode();

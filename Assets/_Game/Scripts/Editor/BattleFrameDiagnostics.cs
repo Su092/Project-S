@@ -13,7 +13,7 @@ public static class BattleFrameDiagnostics
     [MenuItem("Tools/Battle Diagnostics/Record current Play session (30 seconds)")]
     static void Record()
     {
-        string dir = Path.Combine("Logs","BattleFrameTrace",DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"),"manual");
+        string dir = Path.Combine("workspace","Logs","BattleFrameTrace",DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"),"manual");
         BattleFrameSimulation.Begin("manual",dir);
     }
 
@@ -34,7 +34,7 @@ public static class BattleFrameDiagnostics
 
     static void Build(bool profiler)
     {
-        string path = Path.GetFullPath(Path.Combine("Logs","BattleFrameTrace",profiler ? "ProfilerPlayer" : "Player","BattleFrame.exe"));
+        string path = Path.GetFullPath(Path.Combine("workspace","Logs","BattleFrameTrace",profiler ? "ProfilerPlayer" : "Player","BattleFrame.exe"));
         Directory.CreateDirectory(Path.GetDirectoryName(path));
         bool previous = PlayerSettings.enableFrameTimingStats;
         try

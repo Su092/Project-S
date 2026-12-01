@@ -13,7 +13,7 @@ namespace S.EditorTools
         const string Terrain = Res + "Model/Arena/Arena_Mesh_Ground.asset";
         const string Materials = Res + "Material/Arena/Arena_Material_";
         const string Scenes = Res + "Scene/Arena/Arena_Scene_";
-        const string Preview = "refs/Landscape/";
+        const string Preview = "workspace/refs/Landscape/";
         const int Segments = 120;
         const float Spacing = 2.5f;
 

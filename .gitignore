@@ -12,3 +12,6 @@
 /*.sln
 /*.slnx
 /Builds/
+/workspace/Builds/
+/workspace/Logs/
+/workspace/Temp/

@@ -1,5 +1,7 @@
 # S 游戏工程
 
+用 Unity 打开本仓库根目录。制作源文件、参考素材、预览、验证工具和构建产物集中在 `workspace/`。
+
 ## 第一张游戏地图
 
 游戏从[开始菜单](Assets/_Game/Res/Scene/Arena/Arena_Scene_StartMenu.unity)启动。点击「开始游戏」，或在按钮选中时按 Enter 或空格，即可进入 [Map01](Assets/_Game/Res/Scene/Arena/Arena_Scene_Map01.unity)。直接在编辑器中运行 Map01 也会自动开局。地图沿用室外地图的地形、草场、树石和玩家出生点。击败重甲 Boss 获胜，玩家生命归零时失败。结算面板可以重开本局。
@@ -89,9 +91,9 @@
 
 活动区以地块中心为圆心，默认半径 104 米。选中 Ground，在 LandscapePlayArea 中调整 Radius，行走边界、地面灰线和草丛分布会一起更新。草丛按固定种子铺满圆内各方向，局部疏密随位置变化。灰线外默认再种植 16 米，最外侧 8 米逐渐变疏。可在 Ground 的 LandscapeGrassField 中调整 Outer Extension。每簇由四条零厚度圆头草片组成，根部贴地，朝向当前摄像机；草尖按世界坐标错开风摆相位。草根按所在坐标使用地表的受光色、背光色和树石投影色，并随地表一起过渡昼夜。草尖在同一对色阶内轻微变化。
 
-四个树石模型含 UV 和材质槽，可编辑 Blender 源位于 `Assets/_Game/Res/Source/Blender~/Arena_Source_ObstacleKit.blend`。树干使用胶囊碰撞，岩石使用静态网格碰撞。三个场景共用 `Assets/_Game/Res/Model/Prefabs/Arena_Prefab_ObstacleGrove.prefab`。地形和障碍物布局由 `OutdoorLandscapeBuilder` 烘焙。
+四个树石模型含 UV 和材质槽，可编辑 Blender 源位于 `workspace/root/场景/Arena_Source_ObstacleKit.blend`。树干使用胶囊碰撞，岩石使用静态网格碰撞。三个场景共用 `Assets/_Game/Res/Model/Prefabs/Arena_Prefab_ObstacleGrove.prefab`。地形和障碍物布局由 `OutdoorLandscapeBuilder` 烘焙。
 
-预览图位于 [日景](refs/Landscape/Arena_Render_Day.png) 和 [夜景](refs/Landscape/Arena_Render_Night.png)。从其他已保存的场景运行编辑器菜单 `S/Environment/Bake Ground and Sky Previews` 可重建两景、网格、材质及 PNG。
+从其他已保存的场景运行编辑器菜单 `S/Environment/Bake Ground and Sky Previews` 可重建两景、网格和材质，并将日景与夜景 PNG 输出到 `workspace/refs/Landscape/`。
 
 青绿麦地使用青绿色天空、黄绿色地平线和麦黄色近地，树石与投影沿用近深远浅的双色阶。
 
@@ -99,7 +101,7 @@
 
 ## 青瓷玩家资产
 
-青瓷的可编辑网格、蒙皮和动作保存在 [Creature_Rigs.blend](refs/Creatures/Ref21/Turnarounds/modle/Rigged/Creature_Rigs.blend)。Unity 使用 Generic 骨架，模型导入比例为 1，1 个 Unity 单位对应 1 米。象牙白身体和青绿色眼部使用[青瓷材质](Assets/_Game/Res/Material/Player/Battle_Material_Qingci.mat)与[颜色贴图](Assets/_Game/Res/Texture/Player/Battle_Texture_Qingci.png)。
+青瓷的可编辑网格、蒙皮和动作保存在 [Creature_Rigs.blend](workspace/root/角色/Creature_Rigs.blend)。Unity 使用 Generic 骨架，模型导入比例为 1，1 个 Unity 单位对应 1 米。象牙白身体和青绿色眼部使用[青瓷材质](Assets/_Game/Res/Material/Player/Battle_Material_Qingci.mat)与[颜色贴图](Assets/_Game/Res/Texture/Player/Battle_Texture_Qingci.png)。
 
 | Blender 源 | Unity 资源 | 用途 |
 |---|---|---|
@@ -110,7 +112,7 @@
 
 ## 青瓷武器资产
 
-六件武器共用[可编辑 Blender 场景](refs/Weapons/Qingci/Qingci_Weapon_Studies.blend)。花冠喇叭枪、双叉音枪、青籽短铳、三孔笛枪、垂舌铃和荚铃的资源名依次为 `FlowerHorn`、`TuningFork`、`SeedPistol`、`ThreeHoleFlute`、`ClapperBell` 和 `SeedPod`。
+六件武器共用[可编辑 Blender 场景](workspace/root/武器/Qingci_Weapon_Studies.blend)。花冠喇叭枪、双叉音枪、青籽短铳、三孔笛枪、垂舌铃和荚铃的资源名依次为 `FlowerHorn`、`TuningFork`、`SeedPistol`、`ThreeHoleFlute`、`ClapperBell` 和 `SeedPod`。
 
 - [模型](Assets/_Game/Res/Model/Weapons) 使用 `Battle_Model_<资源名>.fbx`。根节点原点在右手握点，Unity 本地 +Z 指向前方，+Y 朝上。制作场景中每个长度单位按约 0.209 米入库，模型导入比例为 1。
 - [动画](Assets/_Game/Res/Animation/Weapons) 使用 `Battle_Animation_<资源名>Fire.anim` 和 `Battle_Animation_<资源名>Reload.anim`。Fire 播放一次射击，时长 0.25 秒。Reload 播放一次换弹，时长 1.5 秒。两种片段均关闭循环，在对应模型根节点播放。
@@ -127,7 +129,7 @@
 | 垂舌铃（暂时停用） | 90° 扇形波向前扩张，范围内每个敌人受击一次，目标数量不限。命中后移动速度降低 50%，持续 2 秒 |
 | 三孔笛枪 | 原有水滴弹，命中敌人播放液滴飞散，击中场景同时留下短暂泼痕 |
 
-武器预制体的 `BattleHeldWeapon.round` 引用[弹种配置](Assets/_Game/Res/Data/Weapons)，其中保存发射形态、飞行网格、命中网格和数值倍率。荚铃的飞行网格沿用 `QuickSeed`。大水珠、落地水冠和飞散水滴的可编辑源见[榴弹落水模型](Assets/_Game/Res/Source/Blender~/Battle_Source_WaterLanding.blend)，其余乐器弹模型见[乐器弹源文件](Assets/_Game/Res/Source/Blender~/Battle_Source_InstrumentRounds.blend)。
+武器预制体的 `BattleHeldWeapon.round` 引用[弹种配置](Assets/_Game/Res/Data/Weapons)，其中保存发射形态、飞行网格、命中网格和数值倍率。荚铃的飞行网格沿用 `QuickSeed`。大水珠、落地水冠和飞散水滴的可编辑源见[榴弹落水模型](workspace/root/弹体/Battle_Source_WaterLanding.blend)，其余乐器弹模型见[乐器弹源文件](workspace/root/弹体/Battle_Source_InstrumentRounds.blend)。
 
 ## 通用接口表
 
@@ -146,7 +148,7 @@
 | 战斗 HUD 视图 | [Battle_Prefab_ArenaHud](Assets/_Game/Res/UI/Prefabs/Battle_Prefab_ArenaHud.prefab)、`S.Battle.UI.BattleHudView` | Map01 开局实例化并绑定玩家。计时器显示距 Boss 出场的剩余时间，右下三格对应前三个装备格。子弹造成伤害时，双弧外侧的四枚描边斜标内收淡出，连射交替强调两组对角线，击杀显示珊瑚红，敌人出生和死亡时同步小地图。用 `SetHealth / SetExperience / SetBoss / SetAmmo / SetTime` 更新数值，数字采用 Baloo 2 ExtraBold 800。道具槽使用 `SetSlot`，命中反馈使用 `ConfirmHit(bool lethal = false)`，小地图使用 `SetMapPlayer / AddMarker / RemoveMarker`。暂停通过 `PauseRequested` 通知宿主。素材位于 `Res/UI/ArenaHud/`。 |
 | 环境与边界 | `LandscapeDayNight.SetNight`、`LandscapePlayArea.ClampPosition` | 地图支持昼夜调色及青绿麦地配色（`LandscapeDayNight.SetGreen`），角色与生成位置使用同一圆形边界。 |
 | 草地与投影 | `LandscapeGrassField.PlantedArea / RegionArea`、`LandscapeShadowLight.RefreshCasters` | 查询种植面积；编辑树石布局后刷新投影缓存。 |
-| 帧时间诊断 | `Tools → Battle Diagnostics`、`tools/battle-frame-trace/run.ps1` | 在当前对局录制 30 秒，或用独立播放器自动对照移动、射击、击杀和密集敌群。日志保存在 `Logs/BattleFrameTrace/`。[复测说明](tools/battle-frame-trace/README.md) |
+| 帧时间诊断 | `Tools → Battle Diagnostics`、`workspace/tools/battle-frame-trace/run.ps1` | 在当前对局录制 30 秒，或用独立播放器自动对照移动、射击、击杀和密集敌群。日志保存在 `workspace/Logs/BattleFrameTrace/`。[复测说明](workspace/tools/battle-frame-trace/README.md) |
 
 ## 沿用的制作约定
 
@@ -160,7 +162,7 @@
 ### 过程文件清理规则
 
 - **制作期间**　将一次性导出件、验证工程和逐帧渲染放在本次任务专用的临时目录。验收失败时，保留复现问题所需的文件。
-- **归档与验收**　新交付的 Blender 场景源文件按模型类型归入项目根目录的 `root/<模型类型>/`（如 `root/宝箱/`）。从归档位置重新打开源文件，核对外链贴图和库文件。涉及 Unity 导入时，从正式资源路径重新加载模型或预制体，检查网格、材质和动画绑定，实际播放本次交付的动作。
+- **归档与验收**　新交付的 Blender 场景源文件按模型类型归入项目根目录的 `workspace/root/<模型类型>/`（如 `workspace/root/宝箱/`）。从归档位置重新打开源文件，核对外链贴图和库文件。涉及 Unity 导入时，从正式资源路径重新加载模型或预制体，检查网格、材质和动画绑定，实际播放本次交付的动作。
 - **清理范围**　验收通过后，删除本次任务产生的临时工程、一次性脚本、重复导出件、逐帧截图和调试日志。保留可编辑源及其依赖、正式导入件、交付的概念图和最终预览，以及制作约定要求的参考和生成记录。
 - **删除前后**　逐项核对待删路径及用途。清理 `Assets/` 内的临时资源前，检查序列化引用和按路径加载的代码。删除确认无依赖的临时资源时，一并删除其对应的 `.meta`。只清理本次任务专用的文件或子目录。清理后复查交付文件及引用，并在交付说明中写明归档位置和已清理的内容。
 
@@ -174,7 +176,7 @@
 
 以下网格、形态键、入射角和留痕时长仅适用于水滴弹的泼溅效果。三孔笛枪和当前敌方远程弹均显式引用 `Battle_Round_WaterDrop`。
 
-- **源文件与网格**　沿用[子弹 Blender 源文件](Assets/_Game/Res/Source/Blender~/Battle_Source_InkProjectiles.blend)的比例和取色 UV。运行时网格放入 `Assets/_Game/Res/Model/Battle/`，命名为 `Battle_Model_<名称>.asset`。飞行弹体使用立体网格，本地 +Z 指向飞行前方。以 `ShotDrop` 为尺寸基准，运行时会按弹径缩放。
+- **源文件与网格**　沿用[子弹 Blender 源文件](workspace/root/弹体/Battle_Source_InkProjectiles.blend)的比例和取色 UV。运行时网格放入 `Assets/_Game/Res/Model/Battle/`，命名为 `Battle_Model_<名称>.asset`。飞行弹体使用立体网格，本地 +Z 指向飞行前方。以 `ShotDrop` 为尺寸基准，运行时会按弹径缩放。
 - **材质与动画**　弹体、飞散液滴和接触面泼痕均使用发射方材质。UV 对准角色贴图的身体色块，我方取青瓷身体白色，敌方取炭墨色。Shader 负责表面颜色与光照，命中动画由 `BattleImpactSplash` 驱动网格形态键。
 - **命中网格**　液滴和泼痕分别导出，以接触点为原点，本地 +Y 沿表面外法线，方向性网格的 +Z 指向沿表面甩出的方向。每个网格内的形态键保持相同顶点顺序，导出法线，并让包围盒覆盖完整展开姿势。脚本按索引 0、1、2 播放，液滴依次为 `Crown → Spray → Disperse`，泼痕依次为 `Crown → Spray → Settle`。
 
@@ -192,6 +194,6 @@
 
 日常修改只运行覆盖本次改动及其直接受影响行为的测试。新增或更新的回归用例应能单独运行，并在同一次修改中接入对应的全量测试入口。接入时核对用例已被收录即可。全量测试和性能测试仅在用户明确要求时运行。
 
-`dotnet run --project tools/loadout-tests -c Release` 直接编译游戏使用的核心源码。覆盖时间轴、并发上限、升级与背包、合成、四种单体弹和六种衍生。Unity 场景验证另覆盖落点、碰撞、拾取、黑弹换位、自爆、精英与 Boss、胜败和重开。
+`dotnet run --project workspace/tools/loadout-tests -c Release` 直接编译游戏使用的核心源码。覆盖时间轴、并发上限、升级与背包、合成、四种单体弹和六种衍生。Unity 场景验证另覆盖落点、碰撞、拾取、黑弹换位、自爆、精英与 Boss、胜败和重开。
 
-HUD 字体、预制体和 Map01 运行时接入分别使用 `tools/test.ps1 -Suite HudFonts`、`-Suite ArenaHud` 和 `-Suite ArenaHudPlay`。这三项已纳入 `-Suite All`。
+HUD 字体、预制体和 Map01 运行时接入分别使用 `workspace/tools/test.ps1 -Suite HudFonts`、`-Suite ArenaHud` 和 `-Suite ArenaHudPlay`。这三项已纳入 `-Suite All`。
