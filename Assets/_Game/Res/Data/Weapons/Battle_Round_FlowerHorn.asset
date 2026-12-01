@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c16bf89e5314e6c83ea58da98cbf746, type: 3}
+  m_Name: Battle_Round_FlowerHorn
+  m_EditorClassIdentifier: Assembly-CSharp::S.Battle.HornRound
+  pattern: 2
+  flight: {fileID: 4300000, guid: c0998ac7cc1c31e4e8623561daf5c07f, type: 2}
+  impact: {fileID: 4300000, guid: d313b233935485b40850e019df9ffb1f, type: 2}
+  cadence: 1.7
+  speed: 0.125
+  damage: 0.9
+  range: 0.86
+  size: 0.42
+  impactSize: 0.58
+  flightMaterial: {fileID: 2100000, guid: 3fea155d77a747fca32b6419f594a606, type: 2}
+  contactMaterial: {fileID: 2100000, guid: 23355381e5234602b95ed20c578a5d3c, type: 2}
+  flightLifetime: 4

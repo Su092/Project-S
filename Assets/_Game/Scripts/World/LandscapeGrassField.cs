@@ -1,0 +1,185 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace S.World
+{
+    [ExecuteAlways, DisallowMultipleComponent, RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(LandscapePlayArea))]
+    public sealed class LandscapeGrassField : MonoBehaviour
+    {
+        [SerializeField] Mesh tuft;
+        [SerializeField] Material grassMaterial;
+        [SerializeField] int seed = 307;
+        [SerializeField, Min(0f), Tooltip("Grass beyond the movement boundary, in metres.")]
+        float outerExtension = 16f;
+        const float TileSize = 12f;
+        const int BatchSize = 511;
+        static readonly int Night = Shader.PropertyToID("_Night");
+
+        struct Batch
+        {
+            public Bounds bounds;
+            public Matrix4x4[] matrices;
+        }
+
+        readonly List<Batch> batches = new List<Batch>();
+        readonly Plane[] planes = new Plane[6];
+        LandscapePlayArea area;
+        MeshRenderer ground;
+        MaterialPropertyBlock palette;
+        Matrix4x4 lastTransform;
+        float lastRadius;
+        bool dirty;
+
+        // Approximate clipped slope area at the rim. The full playable area is planted.
+        public float RegionArea { get; private set; }
+        public float PlantedArea => RegionArea;
+
+        public void Configure(Mesh mesh, Material grass)
+        {
+            tuft = mesh;
+            grassMaterial = grass;
+            dirty = true;
+        }
+
+        void OnEnable()
+        {
+            dirty = true;
+            area = GetComponent<LandscapePlayArea>();
+            ground = GetComponent<MeshRenderer>();
+            palette = new MaterialPropertyBlock();
+            Camera.onPreCull += Draw;
+        }
+
+        void OnDisable()
+        {
+            Camera.onPreCull -= Draw;
+            batches.Clear();
+        }
+
+        void OnValidate() => dirty = true;
+
+        void Rebuild()
+        {
+            dirty = false;
+            lastRadius = area.Radius;
+            lastTransform = transform.localToWorldMatrix;
+            batches.Clear();
+            RegionArea = 0f;
+            Mesh terrain = GetComponent<MeshFilter>().sharedMesh;
+            if (!terrain) return;
+
+            var tiles = new Dictionary<Vector2Int, List<Matrix4x4>>();
+            var vertices = terrain.vertices;
+            var normals = terrain.normals;
+            var normalMatrix = lastTransform.inverse.transpose;
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                vertices[i] = lastTransform.MultiplyPoint3x4(vertices[i]);
+                normals[i] = normalMatrix.MultiplyVector(normals[i]).normalized;
+            }
+
+            Vector2 centre = area.Centre;
+            var indices = terrain.triangles;
+            // Use one continuous size field on both sides of the play-area boundary.
+            var sizeRandom = new System.Random(seed);
+            var sizeOffset = new Vector2(sizeRandom.Next(100, 1000), sizeRandom.Next(100, 1000));
+            // The fringe has its own random stream so adjusting it preserves the original field.
+            PlantBand(false, lastRadius, seed);
+            if (outerExtension > 0f)
+                PlantBand(true, lastRadius + outerExtension, unchecked(seed + 1));
+
+            void PlantBand(bool outside, float outerRadius, int bandSeed)
+            {
+                var random = new System.Random(bandSeed);
+                float Next() => (float)random.NextDouble();
+                for (int i = 0; i < indices.Length; i += 3)
+                {
+                    int ia = indices[i], ib = indices[i + 1], ic = indices[i + 2];
+                    Vector3 a = vertices[ia], b = vertices[ib], c = vertices[ic];
+                    Vector3 mid = (a + b + c) / 3f;
+                    float midDistance = Vector2.Distance(new Vector2(mid.x, mid.z), centre);
+                    float reach = Mathf.Max((a-mid).magnitude, Mathf.Max((b-mid).magnitude, (c-mid).magnitude));
+                    if (midDistance - reach > outerRadius || (outside && midDistance + reach < lastRadius)) continue;
+
+                    float slopeArea = .5f * Vector3.Cross(b-a, c-a).magnitude;
+                    float noise = Mathf.PerlinNoise(mid.x * .09f, mid.z * .09f);
+                    float expected = slopeArea * Mathf.Lerp(1.1f, 2.5f, noise);
+                    int count = Mathf.FloorToInt(expected + Next());
+                    int inside = 0;
+                    for (int j = 0; j < count; j++)
+                    {
+                        float u = Mathf.Sqrt((j + Next()) / count);
+                        float v = Next();
+                        Vector3 point = (1-u)*a + u*((1-v)*b + v*c);
+                        var xz = new Vector2(point.x, point.z);
+                        float distance = Vector2.Distance(xz, centre);
+                        float clearance = outside ? distance - lastRadius : lastRadius - distance;
+                        if (clearance < 0f || distance > outerRadius) continue;
+                        if (outside)
+                        {
+                            float fringe = (outerRadius - distance) / (outerRadius - lastRadius);
+                            if (Next() > Mathf.SmoothStep(0f, 1f, fringe * 2f)) continue;
+                        }
+                        inside++;
+                        // Leave room for the billboard's maximum lateral sweep and the painted line.
+                        float patch = Mathf.PerlinNoise(sizeOffset.x + xz.x * .10f, sizeOffset.y + xz.y * .10f);
+                        float patchScale = Mathf.SmoothStep(.46f, 1.42f, Mathf.InverseLerp(.22f, .78f, patch));
+                        float tuftScale = patchScale + Mathf.Lerp(-.018f, .018f, Next());
+                        float scale = Mathf.Min(tuftScale, (clearance - .10f) / .7f);
+                        if (scale < .12f) continue;
+                        var key = Vector2Int.FloorToInt((xz-centre) / TileSize);
+                        if (!tiles.TryGetValue(key, out var tile))
+                        {
+                            tile = new List<Matrix4x4>();
+                            tiles.Add(key, tile);
+                        }
+                        Vector3 normal = (1-u)*normals[ia] + u*((1-v)*normals[ib] + v*normals[ic]);
+                        var rotation = Quaternion.FromToRotation(Vector3.up, normal.normalized);
+                        tile.Add(Matrix4x4.TRS(point - Vector3.up*.012f, rotation, Vector3.one*scale));
+                    }
+                    if (!outside)
+                        RegionArea += midDistance + reach <= lastRadius ? slopeArea : slopeArea * inside / Mathf.Max(1, count);
+                }
+            }
+
+            foreach (var tile in tiles.Values)
+            {
+                for (int offset = 0; offset < tile.Count; offset += BatchSize)
+                {
+                    int length = Mathf.Min(tile.Count-offset, BatchSize);
+                    var matrices = new Matrix4x4[length];
+                    tile.CopyTo(offset, matrices, 0, length);
+                    var bounds = new Bounds(matrices[0].GetColumn(3), Vector3.zero);
+                    foreach (var matrix in matrices) bounds.Encapsulate((Vector3)matrix.GetColumn(3));
+                    bounds.Expand(2f);
+                    batches.Add(new Batch { matrices = matrices, bounds = bounds });
+                }
+            }
+        }
+
+        void Draw(Camera camera)
+        {
+            if (!tuft || !grassMaterial || !ground || !area || !ground.enabled ||
+                (camera.cullingMask & (1<<gameObject.layer))==0 || camera.cameraType==CameraType.Preview) return;
+#if UNITY_EDITOR || BATTLE_FRAME_TRACE
+            using var trace = new S.Battle.BattleFrameTrace.Span(S.Battle.FrameTask.GrassSubmit);
+#endif
+            if (dirty || lastRadius != area.Radius || lastTransform != transform.localToWorldMatrix) Rebuild();
+            ground.GetPropertyBlock(palette);
+            if (!palette.HasFloat(Night)) palette.SetFloat(Night,ground.sharedMaterial.GetFloat(Night));
+            var settings = new RenderParams(grassMaterial)
+            {
+                camera=camera, layer=gameObject.layer, matProps=palette,
+                shadowCastingMode=ShadowCastingMode.Off, receiveShadows=false, lightProbeUsage=LightProbeUsage.Off
+            };
+            GeometryUtility.CalculateFrustumPlanes(camera, planes);
+            foreach (var batch in batches)
+            {
+                if (!GeometryUtility.TestPlanesAABB(planes, batch.bounds)) continue;
+                settings.worldBounds = batch.bounds;
+                Graphics.RenderMeshInstanced(settings, tuft, 0, batch.matrices);
+            }
+        }
+    }
+}

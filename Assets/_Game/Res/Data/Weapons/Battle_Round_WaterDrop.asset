@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0f9e96935f743748b64cb781b1c6387, type: 3}
+  m_Name: Battle_Round_WaterDrop
+  m_EditorClassIdentifier: Assembly-CSharp::S.Battle.WaterDropRound
+  pattern: 5
+  flight: {fileID: 4300000, guid: ff86ccb1de23ff84aa84cec1dcdb6ff2, type: 2}
+  impact: {fileID: 0}
+  cadence: 1
+  speed: 1
+  damage: 1
+  range: 1
+  size: 1
+  impactSize: 1
+  sprayVariants:
+  - {fileID: 4300000, guid: 4a197b9a3a8e21049b8eab3a72b345ad, type: 2}
+  - {fileID: 4300000, guid: ebfa4b37820595d43adac5b9a54c3f69, type: 2}
+  fanSpray: {fileID: 4300000, guid: 124547c4d2a94e7439ce3c137699b6c8, type: 2}
+  stainVariants:
+  - {fileID: 4300000, guid: 1977c2994e13cb842b2aa44443249eb0, type: 2}
+  - {fileID: 4300000, guid: 8b5da281f7a643149b2b56430e411d22, type: 2}
+  streakStain: {fileID: 4300000, guid: 01af6aeb9fee2f6419b0f0f7468bb6ba, type: 2}

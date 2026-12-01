@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06166e4d054b4a509645ba32fc1ef359, type: 3}
+  m_Name: Battle_Round_TuningFork
+  m_EditorClassIdentifier: Assembly-CSharp::S.Battle.FocusRound
+  pattern: 1
+  flight: {fileID: 4300000, guid: 6ec797dcbbe5d484c84fb7d5a41a5532, type: 2}
+  impact: {fileID: 4300000, guid: 980570b0986689343bf7ec7abb541ef9, type: 2}
+  cadence: 0.58
+  speed: 1
+  damage: 0.33
+  range: 1.1
+  size: 0.025
+  impactSize: 0.18
+  lockWindow: {x: 0.175, y: 0.26}
+  beamMaterial: {fileID: 2100000, guid: 8e26556b6c304e4ebd3b963dcb1d088d, type: 2}
+  impactHaloMaterial: {fileID: 2100000, guid: 4de8b94d1e1648288342e567a7efb4e7, type: 2}

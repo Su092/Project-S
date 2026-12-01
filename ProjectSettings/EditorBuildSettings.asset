@@ -6,9 +6,18 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/Main.unity
-    guid: 0c4f10462d06d864381ee2702bc99a6f
-  m_configObjects:
-    com.unity.addressableassets: {fileID: 11400000, guid: 4479aef2eee389344a3511ecf901b3d9, type: 2}
-    com.unity.input.settings: {fileID: 11400000, guid: 43bae598653043e408b72f44397f66c6, type: 2}
-    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    path: Assets/_Game/Res/Scene/Arena/Arena_Scene_StartMenu.unity
+    guid: 9510c786e3d4ef0459720922fa65482c
+  - enabled: 1
+    path: Assets/_Game/Res/Scene/Arena/Arena_Scene_Map01.unity
+    guid: 649a82c9d3c841dd8a672aadaed6d659
+  - enabled: 0
+    path: Assets/_Game/Res/Scene/Arena/Arena_Scene_WalkTest.unity
+    guid: a0619b96315d5a941badfd07a738699f
+  - enabled: 0
+    path: Assets/_Game/Res/Scene/Arena/Arena_Scene_Day.unity
+    guid: b27188001d3f48a439de07e9d8ec478e
+  - enabled: 0
+    path: Assets/_Game/Res/Scene/Arena/Arena_Scene_Night.unity
+    guid: 3376223457464964abbd4888a724af6f
+  m_configObjects: {}

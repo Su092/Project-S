@@ -1,0 +1,25 @@
+using UnityEngine;
+
+namespace S.Battle
+{
+    public enum InstrumentPattern { Grenade, Focus, Horn, Seed, Bell, WaterDrop }
+
+    [CreateAssetMenu(menuName = "S/Battle/Instrument round")]
+    public class InstrumentRound : ScriptableObject
+    {
+        public InstrumentPattern pattern;
+        public Mesh flight, impact;
+        public WaterDropRound sharedWaterImpact;
+
+        internal void ImpactAt(BattleSession owner, S.Core.Shot shot, RaycastHit hit, Vector3 incoming)
+        {
+            if (pattern == InstrumentPattern.Horn) return; // Horn contacts on scenery are silent.
+            if (sharedWaterImpact)
+                sharedWaterImpact.Splash(owner, hit, incoming, shot.Radius, owner.white, impactSize);
+            else
+                InstrumentProjectile.Burst(owner, this, shot, hit.point, hit.normal);
+        }
+        [Min(.01f)] public float cadence = 1f, speed = 1f, damage = 1f, range = 1f;
+        [Min(.001f)] public float size = .1f, impactSize = .4f;
+    }
+}

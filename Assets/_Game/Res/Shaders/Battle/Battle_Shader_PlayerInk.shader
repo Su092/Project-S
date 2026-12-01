@@ -1,0 +1,79 @@
+Shader "S/Battle/Player Ink"
+{
+    Properties
+    {
+        _MainTex ("Body and eye atlas", 2D) = "white" {}
+        _PorcelainGrey ("Porcelain grey mix", Range(0, 1)) = 0
+        [PerRendererData] _WaterCrownGlaze ("Water crown glaze", Float) = 0
+        [PerRendererData] _FirstPersonHands ("First person hands", Float) = 0
+    }
+    SubShader
+    {
+        Tags { "RenderType"="Opaque" "Queue"="Geometry+10" }
+        Pass
+        {
+            Tags { "LightMode"="ForwardBase" }
+            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #include "../Arena/Arena_Shader_Palette.cginc"
+
+            sampler2D _MainTex;
+            float4 _MainTex_ST;
+            float _WaterCrownGlaze, _FirstPersonHands, _ArenaNightBlend, _PorcelainGrey;
+
+            struct Varyings
+            {
+                float4 pos : SV_POSITION;
+                float2 uv : TEXCOORD0;
+                float3 normal : TEXCOORD1;
+                float4 viewAndCrease : TEXCOORD2;
+            };
+
+            Varyings vert(appdata_full v)
+            {
+                Varyings o;
+                o.pos = UnityObjectToClipPos(v.vertex);
+                // Reserve near-camera depth for the hands while retaining their own depth order.
+                if (_FirstPersonHands > .5)
+                    o.pos.z = lerp(UNITY_NEAR_CLIP_VALUE * o.pos.w, o.pos.z, .015);
+                o.uv = TRANSFORM_TEX(v.texcoord, _MainTex);
+                o.normal = UnityObjectToWorldNormal(v.normal);
+                o.viewAndCrease = float4(WorldSpaceViewDir(v.vertex), v.texcoord1.x);
+                return o;
+            }
+
+            half4 frag(Varyings i) : SV_Target
+            {
+                float3 pigment = tex2D(_MainTex, i.uv).rgb;
+                #ifndef UNITY_COLORSPACE_GAMMA
+                    pigment = LinearToGammaSpace(pigment);
+                #endif
+                // Only the light porcelain in the atlas picks up the neutral grey.
+                float luminance = dot(pigment, float3(.2126, .7152, .0722));
+                float porcelain = smoothstep(.60, .85, luminance);
+                pigment = lerp(pigment, float3(.5, .5, .5), porcelain * _PorcelainGrey);
+                pigment *= lerp(1.0, .90, porcelain * _ArenaNightBlend);
+                float lit = LightBand(i.normal, .23);
+                float3 shade = lerp(float3(.79,.72,.79), float3(.55,.51,.68), _ArenaNightBlend);
+                float3 light = lerp(float3(1,.98,.97), float3(.89,.86,.99), _ArenaNightBlend);
+                shade += float3(-.06,.07,-.13) * _ArenaGreenBlend;
+                light += float3(-.02,.02,-.09) * _ArenaGreenBlend;
+                float3 colour = pigment * lerp(shade, light, lit);
+                if (_WaterCrownGlaze > .5)
+                {
+                    float3 n = normalize(i.normal);
+                    float3 l = normalize(_WorldSpaceLightPos0.xyz);
+                    float diffuse = smoothstep(-.65, .85, dot(n, l));
+                    float3 halfVector = normalize(normalize(i.viewAndCrease.xyz) + l);
+                    float glint = smoothstep(.86, .985, dot(n, halfVector));
+                    colour = pigment * lerp(.86 * shade, light, diffuse) * (1 - .15 * i.viewAndCrease.w);
+                    colour = lerp(colour, light, .43 * glint);
+                }
+                return OutputColour(colour);
+            }
+            ENDCG
+        }
+        UsePass "Legacy Shaders/VertexLit/SHADOWCASTER"
+    }
+}
